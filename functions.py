@@ -12,14 +12,62 @@ def mapaAleatorio(mapas):
     return np.random.choice(mapas)
 
 
+class MapaInvalido(Exception):
+    """O arquivo de mapa nao descreve um tabuleiro quadrado e valido."""
+
+
 def criarMapa(arquivo):
+    """Le o tamanho e a grade do arquivo, conferindo o formato.
+
+    Antes, uma linha curta virava um array irregular e o jogo quebrava mais
+    tarde, ao indexar o tabuleiro, com um ValueError do numpy que nao dizia
+    nada sobre o arquivo. Agora o problema e apontado no carregamento, com o
+    numero da linha.
+    """
     cabecalho = arquivo.readline().split()
-    tamanho = int(cabecalho[0])
+    if not cabecalho:
+        raise MapaInvalido("O arquivo esta vazio: falta a linha com o tamanho.")
+
+    try:
+        tamanho = int(cabecalho[0])
+    except ValueError:
+        raise MapaInvalido(
+            f"O tamanho do tabuleiro precisa ser um numero inteiro, e veio {cabecalho[0]!r}."
+        ) from None
+
+    if tamanho < 2:
+        raise MapaInvalido(
+            f"O tabuleiro precisa ter pelo menos 2 linhas e colunas, e o arquivo pede {tamanho}."
+        )
+
     mapa = []
-    for linha in arquivo.readlines()[:tamanho]:
-        valores = [int(x) for x in linha.strip().split(" ") if x != ""]
-        if valores:
-            mapa.append(valores)
+    for numeroDaLinha, linha in enumerate(arquivo.readlines(), start=2):
+        if len(mapa) == tamanho:
+            break
+        valores = [x for x in linha.strip().split(" ") if x != ""]
+        if not valores:
+            continue
+
+        if len(valores) != tamanho:
+            raise MapaInvalido(
+                f"Linha {numeroDaLinha}: o tabuleiro e {tamanho}x{tamanho}, "
+                f"mas esta linha tem {len(valores)} valores."
+            )
+
+        for valor in valores:
+            if valor not in ("0", "1"):
+                raise MapaInvalido(
+                    f"Linha {numeroDaLinha}: cada casa precisa ser 0 ou 1, e veio {valor!r}."
+                )
+
+        mapa.append([int(v) for v in valores])
+
+    if len(mapa) != tamanho:
+        raise MapaInvalido(
+            f"O arquivo diz que o tabuleiro tem {tamanho} linhas, "
+            f"mas foram encontradas {len(mapa)}."
+        )
+
     return np.array(mapa), tamanho
 
 
