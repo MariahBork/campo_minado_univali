@@ -16,6 +16,25 @@ class MapaInvalido(Exception):
     """O arquivo de mapa nao descreve um tabuleiro quadrado e valido."""
 
 
+def escolherMapa(qnt, escolha=None):
+    """Sorteia o mapa, ou usa o numero que o jogador pediu.
+
+    Sem escolha, o comportamento e o de antes: um mapa aleatorio entre os que
+    acompanham o projeto. Com escolha, o numero e conferido e o mapa pedido e
+    usado, o que tambem deixa o jogo testavel sem depender do sorteio.
+    """
+    mapas = criarArrayMapas(qnt)
+    if escolha is None:
+        return mapaAleatorio(mapas)
+
+    if escolha < 1 or escolha > qnt:
+        raise ValueError(
+            f"O mapa precisa ser um numero de 1 a {qnt}, e veio {escolha}."
+        )
+
+    return f"mapa{escolha}"
+
+
 def criarMapa(arquivo):
     """Le o tamanho e a grade do arquivo, conferindo o formato.
 

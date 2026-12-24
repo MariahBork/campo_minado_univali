@@ -1,7 +1,12 @@
+import sys
+
 import functions as func
 
 arrayMapas = func.criarArrayMapas(3)
-mapaEscolhido = func.mapaAleatorio(arrayMapas)
+
+# Jogar com um mapa especifico: python3 main.py 2
+escolha = int(sys.argv[1]) if len(sys.argv) > 1 else None
+mapaEscolhido = func.escolherMapa(3, escolha)
 arquivo = open(f"./mapas/{str(mapaEscolhido)}.txt", "r")
 try:
     mapa, tamanho = func.criarMapa(arquivo)
