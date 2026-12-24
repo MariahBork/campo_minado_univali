@@ -40,6 +40,44 @@ def revelarEspaco(mapa, linha, coluna, tamanho):
     return True, simbolo
 
 
+def abrirRegiao(matriz, mapa, linha, coluna, tamanho):
+    """Abre a casa escolhida e, se ela estiver vazia, toda a regiao vazia.
+
+    Antes, uma casa sem minas vizinhas abria apenas as oito casas ao redor, e
+    o jogador tinha que clicar de uma em uma para limpar um canto do tabuleiro.
+    A regiao vazia agora se abre inteira, como no campo minado de verdade.
+
+    A varredura usa uma fila, e nao recursao: um tabuleiro grande e vazio
+    estouraria o limite de recursao do Python.
+    """
+    fila = [(linha, coluna)]
+    visitadas = set()
+
+    while fila:
+        x, y = fila.pop(0)
+        if (x, y) in visitadas:
+            continue
+        visitadas.add((x, y))
+
+        if matriz[x][y] != "#":
+            continue
+
+        vizinhas, adjacentes = verificarEspaco(mapa, x, y, tamanho)
+
+        if vizinhas > 0:
+            matriz[x][y] = vizinhas
+            continue
+
+        # Casa sem mina perto: abre vazia e continua pelas vizinhas. Casa com
+        # numero entra na fila para ser aberta, mas nao se espalha a partir dela.
+        matriz[x][y] = "-"
+        for vizinhaX, vizinhaY in adjacentes:
+            if (vizinhaX, vizinhaY) not in visitadas:
+                fila.append((vizinhaX, vizinhaY))
+
+    return visitadas
+
+
 def verificarEspaco(mapa, linha, coluna, tamanho):
     contador = 0
     adj = []
