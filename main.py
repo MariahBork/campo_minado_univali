@@ -41,17 +41,12 @@ while run:
         break
 
     vizinhas = resultado[0]
-    adjacentes = resultado[1]
 
     if vizinhas > 0:
         matriz[linha][coluna] = vizinhas
     else:
-        # casa vazia: abre ela e mostra o número de cada vizinha
-        matriz[linha][coluna] = "-"
-        for x, y in adjacentes:
-            if matriz[x][y] == "#":
-                cont = func.verificarEspaco(mapa, x, y, tamanho)[0]
-                matriz[x][y] = cont if cont > 0 else "-"
+        # Casa vazia: abre a regiao vazia inteira, nao so as oito vizinhas.
+        func.abrirRegiao(matriz, mapa, linha, coluna, tamanho)
 
     # so checa vitoria se o jogador nao morreu nesta jogada
     if run:
