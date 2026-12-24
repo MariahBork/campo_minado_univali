@@ -3,7 +3,12 @@ import functions as func
 arrayMapas = func.criarArrayMapas(3)
 mapaEscolhido = func.mapaAleatorio(arrayMapas)
 arquivo = open(f"./mapas/{str(mapaEscolhido)}.txt", "r")
-mapa, tamanho = func.criarMapa(arquivo)
+try:
+    mapa, tamanho = func.criarMapa(arquivo)
+except func.MapaInvalido as erro:
+    arquivo.close()
+    print(f"O mapa {mapaEscolhido}.txt nao pode ser carregado: {erro}")
+    raise SystemExit(1)
 arquivo.close()
 matriz = func.mapaUsuario(tamanho)
 
